@@ -1,3 +1,5 @@
+#include <assert.h>
+#include <stdio.h>
 #include "matrix.h"
 
 Matrix matrix_zero(size_t rows, size_t cols) {
@@ -9,6 +11,31 @@ Matrix matrix_from_array(size_t rows, size_t cols, float array[]) {
 	return (Matrix){rows, cols, array};
 }
 
-void matrix_free(Matrix matrix) {
-	free(matrix.data);
+MatrixResult matrix_multiply(const Matrix *a, const Matrix *b, Matrix *result) {
+	if (a -> rows != result -> rows || b -> cols != result -> cols || a -> cols != b -> rows) {
+		return DIM_MISMATCH;
+	}
+	for (size_t row_out = 0; row_out < result -> rows; row_out++) {
+		for (size_t col_out = 0; col_out < result -> cols; col_out++) {
+			size_t target = row_out * result -> cols + col_out;
+			result -> data[target] = 0.0f;
+			for (size_t channel = 0; channel < a -> cols; channel++) {
+				result -> data[target] += a -> data[row_out * a -> cols + channel] * b -> data[channel * b -> cols + col_out];
+			}
+		}
+	}
+	return OP_SUCCESS;
+}
+
+void matrix_free(Matrix *matrix) {
+	free(matrix -> data);
+}
+
+void matrix_printf(const Matrix *matrix) {
+	for (size_t i = 0; i < matrix -> rows * matrix -> cols; i += matrix -> cols) {
+		for (size_t j = 0; j < matrix -> cols; j++) {
+			printf("%.2f ", matrix -> data[i + j]);
+		}
+		printf("\n");
+	}
 }

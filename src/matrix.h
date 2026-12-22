@@ -3,6 +3,11 @@
 
 #include <stdlib.h>
 
+typedef enum {
+	OP_SUCCESS,
+	DIM_MISMATCH,
+} MatrixResult;
+
 typedef struct {
 	size_t rows;
 	size_t cols;
@@ -11,6 +16,8 @@ typedef struct {
 
 Matrix matrix_zero(size_t rows, size_t cols);
 Matrix matrix_from_array(size_t rows, size_t cols, float array[]);
-void matrix_free(Matrix matrix);
+MatrixResult matrix_multiply(const Matrix *a, const Matrix *b, Matrix *result);
+void matrix_free(Matrix *matrix);
+void matrix_printf(const Matrix *matrix);
 
 #endif
