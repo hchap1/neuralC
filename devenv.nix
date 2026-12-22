@@ -5,6 +5,7 @@
   packages = [
     pkgs.gcc
     pkgs.gnumake
+    pkgs.clang-tools
   ];
 
   scripts.run.exec = ''

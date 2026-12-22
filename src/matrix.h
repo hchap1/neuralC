@@ -1,0 +1,16 @@
+#ifndef MATRIX_H
+#define MATRIX_H
+
+#include <stdlib.h>
+
+typedef struct {
+	size_t rows;
+	size_t cols;
+	float *data;
+} Matrix;
+
+Matrix matrix_zero(size_t rows, size_t cols);
+Matrix matrix_from_array(size_t rows, size_t cols, float array[]);
+void matrix_free(Matrix matrix);
+
+#endif
