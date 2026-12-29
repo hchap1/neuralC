@@ -78,8 +78,9 @@ Matrix matrix_transpose(const Matrix *matrix) {
 	for (size_t index = 0; index < matrix -> rows * matrix -> cols; index++) {
 		size_t row = index / matrix -> cols;
 		size_t col = index % matrix -> cols;
-		result.data[col * matrix -> cols + row] = matrix -> data[index];
+		result.data[col * matrix -> rows + row] = matrix -> data[index];
 	}
+	return result;
 }
 
 MatrixResult matrix_hadamard(const Matrix *a, const Matrix *b, Matrix *result) {
