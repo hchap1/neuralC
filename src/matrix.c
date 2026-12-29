@@ -81,3 +81,16 @@ Matrix matrix_transpose(const Matrix *matrix) {
 		result.data[col * matrix -> cols + row] = matrix -> data[index];
 	}
 }
+
+MatrixResult matrix_hadamard(const Matrix *a, const Matrix *b, Matrix *result) {
+	if (a -> rows != b -> rows || b -> rows != result -> rows) {
+		return DIM_MISMATCH;
+	}
+	if (a -> cols != b -> cols || b -> cols != result -> cols) {
+		return DIM_MISMATCH;
+	}
+	for (size_t item = 0; item < result -> rows * result -> cols; item++) {
+		result -> data[item] = a -> data[item] * b -> data[item];
+	}
+	return OP_SUCCESS;
+}
