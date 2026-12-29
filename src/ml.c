@@ -35,6 +35,25 @@ void layer_free(Layer *layer) {
 	matrix_free(&layer -> biases);
 }
 
+void feedforward(Layer layers[], size_t layer_count, Matrix *input, Matrix *result) {
+	Matrix outputs[layer_count];
+	for (size_t layer_idx = 0; layer_idx < layer_count; layer_idx++) {
+		Matrix *layer_in;
+		if (layer_idx == 0) {
+			layer_in = input;
+		} else {
+			layer_in = &outputs[layer_idx - 1];
+		}
+		outputs[layer_idx] = layer_alloc_feedforward(&layers[layer_idx], layer_in);
+	}
+
+	matrix_replace(result, &outputs[layer_count - 1]);
+
+	for (size_t layer_idx = 0; layer_idx < layer_count; layer_idx++) {
+		matrix_free(&outputs[layer_idx]);
+	}
+}
+
 void backprop(Layer layers[], size_t layer_count, Matrix *input, Matrix *output, Matrix(*loss_deriv)(Matrix *pred, Matrix *true), float lr) {
 
 	// feedforward and record the output of each layer
