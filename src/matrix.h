@@ -22,5 +22,6 @@ void matrix_free(Matrix *matrix);
 void matrix_printf(const Matrix *matrix);
 void matrix_rand(Matrix *matrix);
 MatrixResult matrix_add(const Matrix *a, const Matrix *b, Matrix *result);
+Matrix matrix_transpose(const Matrix *matrix);
 
 #endif

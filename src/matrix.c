@@ -72,3 +72,12 @@ float random_unit_float(float _) {
 void matrix_rand(Matrix *matrix) {
 	matrix_map(matrix, random_unit_float);
 }
+
+Matrix matrix_transpose(const Matrix *matrix) {
+	Matrix result = matrix_zero(matrix -> cols, matrix -> rows);
+	for (size_t index = 0; index < matrix -> rows * matrix -> cols; index++) {
+		size_t row = index / matrix -> cols;
+		size_t col = index % matrix -> cols;
+		result.data[col * matrix -> cols + row] = matrix -> data[index];
+	}
+}
