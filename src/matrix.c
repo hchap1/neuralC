@@ -1,6 +1,12 @@
 #include <assert.h>
 #include <stdio.h>
 #include "matrix.h"
+#include <time.h>
+
+float random_float(float min, float max) {
+	srand((unsigned)time(NULL));
+    return min + (float)rand() / RAND_MAX * (max - min);
+}
 
 Matrix matrix_zero(size_t rows, size_t cols) {
 	float *data = calloc(rows * cols, sizeof(float));
@@ -27,6 +33,19 @@ MatrixResult matrix_multiply(const Matrix *a, const Matrix *b, Matrix *result) {
 	return OP_SUCCESS;
 }
 
+MatrixResult matrix_add(const Matrix *a, const Matrix *b, Matrix *result) {
+	if (a -> rows != b -> rows || b -> rows != result -> rows) {
+		return DIM_MISMATCH;
+	}
+	if (a -> cols != b -> cols || b -> cols != result -> cols) {
+		return DIM_MISMATCH;
+	}
+	for (size_t item = 0; item < result -> rows * result -> cols; item++) {
+		result -> data[item] = a -> data[item] + b -> data[item];
+	}
+	return OP_SUCCESS;
+}
+
 void matrix_free(Matrix *matrix) {
 	free(matrix -> data);
 }
@@ -38,4 +57,18 @@ void matrix_printf(const Matrix *matrix) {
 		}
 		printf("\n");
 	}
+}
+
+void matrix_map(Matrix *matrix, float (*f)(float)) {
+	for (size_t i = 0; i < matrix -> rows * matrix -> cols; i++) {
+		matrix -> data[i] = f(matrix -> data[i]);
+	}
+}
+
+float random_unit_float(float _) {
+	return random_float(-1.0f, 1.0f);
+}
+
+void matrix_rand(Matrix *matrix) {
+	matrix_map(matrix, random_unit_float);
 }
