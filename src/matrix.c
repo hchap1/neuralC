@@ -94,3 +94,9 @@ MatrixResult matrix_hadamard(const Matrix *a, const Matrix *b, Matrix *result) {
 	}
 	return OP_SUCCESS;
 }
+
+void matrix_scale(const Matrix *matrix, Matrix *result, float scalar) {
+	for (size_t index = 0; index < matrix -> rows * matrix -> cols; index++) {
+		result -> data[index] = matrix -> data[index] * scalar;
+	}
+}
