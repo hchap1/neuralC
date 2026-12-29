@@ -25,5 +25,6 @@ MatrixResult matrix_add(const Matrix *a, const Matrix *b, Matrix *result);
 Matrix matrix_transpose(const Matrix *matrix);
 MatrixResult matrix_hadamard(const Matrix *a, const Matrix *b, Matrix *result);
 void matrix_scale(const Matrix *matrix, Matrix *result, float scalar);
+void matrix_replace(Matrix *dest, const Matrix *src);
 
 #endif

@@ -100,3 +100,9 @@ void matrix_scale(const Matrix *matrix, Matrix *result, float scalar) {
 		result -> data[index] = matrix -> data[index] * scalar;
 	}
 }
+
+void matrix_replace(Matrix *dest, const Matrix *src) {
+	for (size_t index = 0; index < dest -> rows * dest -> cols; index++) {
+		dest -> data[index] = src -> data[index];
+	}
+}
