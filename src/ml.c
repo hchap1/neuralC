@@ -35,7 +35,7 @@ void layer_free(Layer *layer) {
 	matrix_free(&layer -> biases);
 }
 
-void backprop(Layer layers[], size_t layer_count, Matrix *input, Matrix *output, float (*loss)(Matrix *pred, Matrix *true), Matrix(*loss_deriv)(Matrix *pred, Matrix *true), float lr) {
+void backprop(Layer layers[], size_t layer_count, Matrix *input, Matrix *output, Matrix(*loss_deriv)(Matrix *pred, Matrix *true), float lr) {
 
 	// feedforward and record the output of each layer
 	Matrix outputs[layer_count];
@@ -52,19 +52,48 @@ void backprop(Layer layers[], size_t layer_count, Matrix *input, Matrix *output,
 		outputs[layer_idx] = layer_alloc_feedforward(&layers[layer_idx], layer_in);
 	}
 
-	Matrix ld = loss_deriv(&outputs[layer_count - 1], output);
+	// first layer
+	deltas[layer_count - 1] = loss_deriv(&outputs[layer_count - 1], output);
+	matrix_map(&outputs[layer_count - 1], layers[layer_count - 1].activation_derivative);
+	matrix_hadamard(&deltas[layer_count - 1], &outputs[layer_count - 1], &deltas[layer_count - 1]);
+	Matrix mul = matrix_zero(layers[layer_count - 1].weights.rows, layers[layer_count - 1].weights.cols);
+	weight_derivatives[layer_count - 1] = matrix_transpose(&mul);
+	matrix_free(&mul);
 	
 	for (size_t layer_idx = 1; layer_idx < layer_count; layer_idx++) {
 		size_t t_idx = layer_count - layer_idx - 1;
 		Matrix *prev_delta = &deltas[t_idx + 1];
+
+		// previous steps weights, transposed
 		Matrix ptw = matrix_transpose(&layers[t_idx + 1].weights);
 		Matrix res = matrix_zero(ptw.rows, prev_delta -> cols);
 		matrix_multiply(&ptw, prev_delta, &res);
 		matrix_free(&ptw);
 		// TODO if the activation function doesn't support recomputation
 		matrix_map(&outputs[t_idx], layers[t_idx].activation_derivative);
+		matrix_hadamard(&res, &outputs[t_idx], &res);
+		// bias grad
+		deltas[t_idx] = res;
+		// weights grad
+		Matrix *layer_in;
+		if (layer_idx == 0) {
+			layer_in = input;
+		} else {
+			layer_in = &outputs[t_idx - 1];
+		}
+		Matrix weight_derivative = matrix_zero(layers[t_idx].weights.rows, layers[t_idx].weights.cols);
+		matrix_multiply(layer_in, &res, &weight_derivative);
+		weight_derivatives[t_idx] = matrix_transpose(&weight_derivative);
+		matrix_free(&weight_derivative);
 	}
-
-	// compute loss
-	float l = loss(&outputs[layer_count - 1], output);
+	
+	for (size_t layer_idx = 0; layer_idx < layer_count; layer_idx++) {
+		matrix_scale(&weight_derivatives[layer_idx], &weight_derivatives[layer_idx], -lr);
+		matrix_scale(&deltas[layer_idx], &deltas[layer_idx], -lr);
+		matrix_add(&layers[layer_idx].weights, &weight_derivatives[layer_idx], &layers[layer_idx].weights);
+		matrix_add(&layers[layer_idx].biases, &deltas[layer_idx], &layers[layer_idx].biases);
+		matrix_free(&outputs[layer_idx]);
+		matrix_free(&deltas[layer_idx]);
+		matrix_free(&weight_derivatives[layer_idx]);
+	}
 }
