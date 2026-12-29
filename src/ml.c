@@ -35,10 +35,12 @@ void layer_free(Layer *layer) {
 	matrix_free(&layer -> biases);
 }
 
-void backprop(Layer layers[], size_t layer_count, Matrix *input, Matrix *output, float (*loss)(Matrix *pred, Matrix *true), float(*loss_deriv)(Matrix *pred, Matrix *true), float lr) {
+void backprop(Layer layers[], size_t layer_count, Matrix *input, Matrix *output, float (*loss)(Matrix *pred, Matrix *true), Matrix(*loss_deriv)(Matrix *pred, Matrix *true), float lr) {
 
 	// feedforward and record the output of each layer
 	Matrix outputs[layer_count];
+	Matrix deltas[layer_count];
+	Matrix weight_derivatives[layer_count];
 	
 	for (size_t layer_idx = 0; layer_idx < layer_count; layer_idx++) {
 		Matrix *layer_in;
@@ -49,4 +51,20 @@ void backprop(Layer layers[], size_t layer_count, Matrix *input, Matrix *output,
 		}
 		outputs[layer_idx] = layer_alloc_feedforward(&layers[layer_idx], layer_in);
 	}
+
+	Matrix ld = loss_deriv(&outputs[layer_count - 1], output);
+	
+	for (size_t layer_idx = 1; layer_idx < layer_count; layer_idx++) {
+		size_t t_idx = layer_count - layer_idx - 1;
+		Matrix *prev_delta = &deltas[t_idx + 1];
+		Matrix ptw = matrix_transpose(&layers[t_idx + 1].weights);
+		Matrix res = matrix_zero(ptw.rows, prev_delta -> cols);
+		matrix_multiply(&ptw, prev_delta, &res);
+		matrix_free(&ptw);
+		// TODO if the activation function doesn't support recomputation
+		matrix_map(&outputs[t_idx], layers[t_idx].activation_derivative);
+	}
+
+	// compute loss
+	float l = loss(&outputs[layer_count - 1], output);
 }
