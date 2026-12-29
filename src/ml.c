@@ -10,17 +10,18 @@ size_t layer_out(const Layer *layer) {
 	return layer -> biases.rows;
 }
 
-Layer layer_rand_init(size_t in, size_t out) {
+Layer layer_rand_init(size_t in, size_t out, float (*act)(float), float (*act_der)(float)) {
 	Matrix weights = matrix_zero(out, in);
 	Matrix biases = matrix_zero(out, 1);
 	matrix_rand(&weights);
 	matrix_rand(&biases);
-	return (Layer){weights, biases};
+	return (Layer){weights, biases, act, act_der};
 }
 
 void layer_feedforward(Layer *layer, Matrix *input, Matrix *result) {
 	matrix_multiply(&layer -> weights, input, result);
 	matrix_add(&layer -> biases, result, result);
+	matrix_map(result, layer -> activation);
 }
 
 Matrix layer_alloc_feedforward(Layer *layer, Matrix *input) {
@@ -32,4 +33,8 @@ Matrix layer_alloc_feedforward(Layer *layer, Matrix *input) {
 void layer_free(Layer *layer) {
 	matrix_free(&layer -> weights);
 	matrix_free(&layer -> biases);
+}
+
+void backprop(Layer layers[], Matrix *input, Matrix *output, float (*loss)(Matrix *pred, Matrix *true), float lr) {
+
 }
