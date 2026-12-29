@@ -3,6 +3,7 @@
 #include "ml.h"
 #include <stddef.h>
 #include <stdio.h>
+#include <time.h>
 
 float binary_loss(Matrix *pred, Matrix *true) {
 	float total = 0.0f;
@@ -22,6 +23,7 @@ Matrix binary_loss_derivative(Matrix *pred, Matrix *true) {
 }
 
 int main() {
+	srand((unsigned)time(NULL));
 	Layer layers[2] = {
 		layer_rand_init(2, 2, sigmoid, sigmoid_derivative_sig),
 		layer_rand_init(2, 1, sigmoid, sigmoid_derivative_sig)
@@ -41,9 +43,9 @@ int main() {
 		matrix_from_array(1, 1, (float[]){0}),
 	};
 
-	float lr = 0.01;
+	float lr = 0.01f;
 
-	for (size_t epoch = 0; epoch < 10; epoch++) {
+	for (size_t epoch = 0; epoch <= 1000000; epoch++) {
 		
 		// backprop for each input/output
 		for (size_t idx = 0; idx < 4; idx++) {
@@ -58,7 +60,9 @@ int main() {
 			matrix_free(&result);
 		}
 
-		printf("EPOCH %zu. LOSS => %f\n", epoch, loss);
+		if (epoch % 1000 == 0) {
+			printf("EPOCH %zu. LOSS => %f\n", epoch, loss);
+		}
 	}
 
 	for (size_t idx = 0; idx < 4; idx++) {

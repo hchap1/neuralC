@@ -1,10 +1,10 @@
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 #include "matrix.h"
 #include <time.h>
 
 float random_float(float min, float max) {
-	srand((unsigned)time(NULL));
     return min + (float)rand() / RAND_MAX * (max - min);
 }
 
@@ -14,7 +14,9 @@ Matrix matrix_zero(size_t rows, size_t cols) {
 }
 
 Matrix matrix_from_array(size_t rows, size_t cols, float array[]) {
-	return (Matrix){rows, cols, array};
+	float *data = malloc(rows * cols * sizeof(float));
+	memcpy(data, array, rows * cols * sizeof(float));
+	return (Matrix){rows, cols, data};
 }
 
 MatrixResult matrix_multiply(const Matrix *a, const Matrix *b, Matrix *result) {

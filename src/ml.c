@@ -75,9 +75,12 @@ void backprop(Layer layers[], size_t layer_count, Matrix *input, Matrix *output,
 	deltas[layer_count - 1] = loss_deriv(&outputs[layer_count - 1], output);
 	matrix_map(&outputs[layer_count - 1], layers[layer_count - 1].activation_derivative);
 	matrix_hadamard(&deltas[layer_count - 1], &outputs[layer_count - 1], &deltas[layer_count - 1]);
-	Matrix mul = matrix_zero(layers[layer_count - 1].weights.rows, layers[layer_count - 1].weights.cols);
-	weight_derivatives[layer_count - 1] = matrix_transpose(&mul);
-	matrix_free(&mul);
+
+	weight_derivatives[layer_count - 1] = matrix_zero(layers[layer_count - 1].weights.rows, layers[layer_count - 1].weights.cols);
+	// TODO this breaks for 1 layer networks
+	Matrix tr = matrix_transpose(&outputs[layer_count - 2]);
+	matrix_multiply(&deltas[layer_count - 1], &tr, &weight_derivatives[layer_count - 1]);
+	matrix_free(&tr);
 	
 	for (size_t layer_idx = 1; layer_idx < layer_count; layer_idx++) {
 		size_t t_idx = layer_count - layer_idx - 1;
@@ -95,15 +98,15 @@ void backprop(Layer layers[], size_t layer_count, Matrix *input, Matrix *output,
 		deltas[t_idx] = res;
 		// weights grad
 		Matrix *layer_in;
-		if (layer_idx == 0) {
+		if (t_idx == 0) {
 			layer_in = input;
 		} else {
 			layer_in = &outputs[t_idx - 1];
 		}
-		Matrix weight_derivative = matrix_zero(layers[t_idx].weights.rows, layers[t_idx].weights.cols);
-		matrix_multiply(layer_in, &res, &weight_derivative);
-		weight_derivatives[t_idx] = matrix_transpose(&weight_derivative);
-		matrix_free(&weight_derivative);
+		weight_derivatives[t_idx] = matrix_zero(layers[t_idx].weights.rows, layers[t_idx].weights.cols);
+		Matrix tr = matrix_transpose(layer_in);
+		matrix_multiply(&deltas[t_idx], &tr, &weight_derivatives[t_idx]);
+		matrix_free(&tr);
 	}
 	
 	for (size_t layer_idx = 0; layer_idx < layer_count; layer_idx++) {
